@@ -65,8 +65,15 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
 .cta-btn:hover{filter:brightness(1.06)}
 .cta-btn:focus-visible,.wordmark:focus-visible,.toplink:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 /* mode tabs */
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media (max-width:720px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs .tab:last-child{grid-column:1/-1}}
+/* topspin side view */
+.sideview{background:var(--court);color:var(--panel-fg);border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.sideview h2{margin:0;font-size:20px;font-weight:900;text-wrap:balance}
+.sideview p{margin:0;color:var(--panel-muted);font-size:15px;max-width:72ch}
+.sv-svg{overflow-x:auto;border-radius:10px;background:var(--court-2)}
+.sv-svg svg{display:block;width:100%;min-width:640px;height:auto}
+.sideview .sv-note{font-size:13px}
 .tab{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tab small{font-size:12px;color:var(--muted);letter-spacing:.04em}
 .tab b{font-size:15px;font-weight:700}
@@ -143,6 +150,7 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
 
   <nav class="tabs" aria-label="選擇打法">
     <button class="tab" data-mode="drive" aria-pressed="true"><small>正確・完整時序</small><b>底線抽球／強力發球</b></button>
+    <button class="tab" data-mode="topspin" aria-pressed="false"><small>正確・低到高</small><b>上旋抽球 Topspin</b></button>
     <button class="tab bad" data-mode="door" aria-pressed="false"><small>常見錯誤 1</small><b>門板式同轉</b></button>
     <button class="tab bad" data-mode="armfirst" aria-pressed="false"><small>常見錯誤 2</small><b>手先動</b></button>
     <button class="tab" data-mode="speed" aria-pressed="false"><small>正確・濃縮時序</small><b>廚房線加速 Speed-up</b></button>
@@ -183,7 +191,17 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
         <button data-sp="0.7" aria-pressed="true">慢</button>
         <button data-sp="1.4" aria-pressed="false">中</button>
       </div>
+      <div class="seg" role="group" aria-label="顯示">
+        <button id="pathbtn" aria-pressed="true">揮拍軌跡</button>
+      </div>
     </div>
+  </section>
+
+  <section class="sideview" id="sideview" aria-label="上旋抽球側面圖" hidden>
+    <h2>側面看上旋抽球：由低到高，球會下墜</h2>
+    <p>左邊是揮拍：拍頭先沉到球下方，拍面微微封閉，沿斜的長「C」字由低往高刷。右邊是球路：同樣的出手速度和角度，平擊會飛出底線，上旋被向下的力量拉回界內，落地後再往前竄。</p>
+    <div class="sv-svg"><svg id="side" viewBox="0 0 1000 300" role="img" aria-label="側面圖：左為由低到高的揮拍弧線與封閉拍面，右為平擊出界、上旋下墜落在界內並向前竄躍的球路比較"></svg></div>
+    <p class="sv-note">示意圖：以出手速度 18 m/s、出手角 14°、擊球高度 75 cm 計算，不計空氣阻力；上旋的升力係數用教材數據 −0.24。</p>
   </section>
 
   <section class="explain">
@@ -235,6 +253,14 @@ const MODES={
     body:'下盤還沒啟動，手就急著往前揮拍。不只浪費了最強壯的腿臀力量，也是手腕代償、網球肘的主因。',
     watch:'<b>看曲線：</b>順序倒過來，球拍的高峰最早出現，腳和髖反而在擊球後才動。<b>看手腕：</b>擊球前後亮紅燈。',
     caps:[[0,'準備：注意看是誰先動。'],[.28,'手先動：下盤還沒啟動，手臂就急著往前揮。'],[.38,'腿和臀最強壯的力量還沒用上，只能靠手腕硬甩（手腕代償）。'],[.465,'擊球：球拍速度只剩一半左右，手腕和手肘負擔最大，容易網球肘。'],[.53,'身體這時才轉，力量來得太晚，全部浪費掉了。'],[.72,'看曲線：順序倒過來，球拍的高峰最早出現。']]},
+  topspin:{loc:'baseline',dur:1,face:10,flight:'topspin',
+    ground:{m:.30,w:.05,a:1}, hip:{a0:50,a1:-20,m:.40,w:.035}, chest:{a0:85,a1:-30,m:.48,w:.033},
+    arm:{a0:95,a1:-150,m:.555,w:.04}, pad:{a0:120,a1:-175,m:.58,w:.03}, elev:[-.75,-.3,-.05],
+    lift:{m:.575,w:.05,e0:[-1.0,-.75,-.8],e1:[-.1,.5,.85]},
+    title:'上旋抽球 Topspin Drive：由低到高',
+    body:'引拍時拍頭沉到球下方數英吋，沿著斜的長「C」字弧線由低往高刷擊。拍面微封閉 5°–15°（要更強的上旋可封閉 15°–25°，搭配更陡的向上刷擊）。球向前高速自轉，馬格努斯效應產生向下的負升力（升力係數約 −0.24），讓球快速下墜。所以過網的容錯空間大，可以放心全力加速而不容易出界；落地後球還會向前、向上竄躍。發力順序和底線抽球一樣：腳踩、髖帶、胸跟、手被甩出去。',
+    watch:'<b>看揮拍軌跡：</b>萊姆綠線的低點比擊球點低，收拍比擊球點高，整條是斜的長「C」字。<b>看下方側面圖：</b>同樣角度和速度，平擊出界，上旋下墜落在界內。',
+    caps:[[0,'準備：上旋抽球一樣從下盤開始，拍頭先往下沉。'],[.22,'① 腳踩：蹬地，同時拍頭沉到比球低幾英吋的位置。'],[.33,'② 髖帶：髖先轉，球拍還留在低處。'],[.44,'③ 胸跟：胸椎回彈，帶著球拍由低往高、斜斜往前刷。'],[.525,'④ 手被甩出去：拍面微微封閉 5°–15°，由下往上刷過球的背面。'],[.585,'擊球！球向前快速自轉（上旋），揮拍繼續往上收到肩膀以上。'],[.68,'看萊姆綠的揮拍軌跡：一條斜的長「C」字，從球下方刷到肩膀上方。']]},
   speed:{loc:'kitchen',dur:.6,
     ground:{m:.42,w:.05,a:.12}, hip:{a0:8,a1:0,m:.45,w:.04}, chest:{a0:30,a1:-10,m:.47,w:.022},
     arm:{a0:20,a1:-50,m:.50,w:.02}, pad:{a0:40,a1:-80,m:.52,w:.015}, elev:[-.35,.1,.35],
@@ -264,6 +290,8 @@ const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/
 const rvec=deg=>[Math.cos(deg*D2R),-Math.sin(deg*D2R),0];
 const fvec=deg=>[Math.sin(deg*D2R),Math.cos(deg*D2R),0];
 const dir=(deg,e)=>[Math.cos(deg*D2R)*Math.cos(e),-Math.sin(deg*D2R)*Math.cos(e),Math.sin(e)];
+// arm and paddle elevation: fixed, or rising through contact for a low-to-high swing
+function elevAt(M,t){ if(!M.lift) return M.elev; const k=S((t-M.lift.m)/M.lift.w); return M.lift.e0.map((a,i)=>a+(M.lift.e1[i]-a)*k); }
 // Chibi ninja proportions (metres): big head, short limbs; the paddle stays real size.
 const CH={headR:0.19, torso:0.29, ua:0.19, fa:0.17, hipW:0.105, shW:0.15};
 function pose(M,t){
@@ -284,7 +312,7 @@ function pose(M,t){
   const bend=(kitchen?0.12:0.10)*(1-0.55*gs)+0.02;
   const knee=(hip,foot,side)=>add(lerp3(hip,foot,0.5),[side*0.035+fh[0]*bend,fh[1]*bend+0.025,0.015]);
   const kL=knee(hipL,footL,-1), kR=knee(hipR,footR,1);
-  const [e1,e2,e3]=M.elev;
+  const [e1,e2,e3]=elevAt(M,t);
   const elb=add(shR,mul(dir(au,e1),CH.ua));
   const wr=add(elb,mul(dir(af,e2),CH.fa));
   const pd=dir(ap,e3);
@@ -363,6 +391,7 @@ const DEFS=`<defs>
 <linearGradient id="gPad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f99"/><stop offset="1" stop-color="#d9475a"/></linearGradient>
 </defs>`;
 
+let showPath=true; const pathCache={};
 const stage=document.getElementById('stage');
 function drawStage(M,t){
   const p=pose(M,t);
@@ -375,6 +404,23 @@ function drawStage(M,t){
     s+=`<ellipse cx="${f1(A[0])}" cy="${f1(A[1])}" rx="${f1((14+40*g)*A[2])}" ry="${f1((cam.pitch>1.2?14+40*g:6+14*g)*A[2])}" fill="none" stroke="var(--c-foot)" stroke-width="3" opacity="${Math.min(1,g*1.2).toFixed(2)}"/>`;
     s+=line(add(f,[0,0,0.03]),add(f,[0,0,0.05+0.32*g]),'var(--c-foot)',4,`opacity="${Math.min(1,g*1.3).toFixed(2)}"`);
   });}
+  // swing path: where the paddle centre travels over the whole stroke
+  let pathLab='';
+  if(showPath){
+    const key=Object.keys(MODES).find(k=>MODES[k]===M);
+    if(!pathCache[key]){const pts=[];for(let i=0;i<=80;i++){const tt=T0+(T1-T0)*i/80;pts.push([tt,pose(M,tt).pCen]);}pathCache[key]=pts;}
+    const pts=pathCache[key], tcp=M.pad.m;
+    const P2=pts.map(([tt,q])=>[tt,proj(q)]);
+    const seg=(arr)=>arr.map(([,q])=>f1(q[0])+','+f1(q[1])).join(' ');
+    const done=P2.filter(([tt])=>tt<=t), todo=P2.filter(([tt])=>tt>=t-0.009);
+    if(todo.length>1) s+=`<polyline points="${seg(todo)}" fill="none" stroke="var(--lime)" stroke-width="2.5" stroke-dasharray="6 6" opacity=".45" stroke-linecap="round"/>`;
+    if(done.length>1) s+=`<polyline points="${seg(done)}" fill="none" stroke="var(--lime)" stroke-width="3.5" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const lab=(q,txt,dx,dy)=>`<text x="${f1(q[0]+dx)}" y="${f1(q[1]+dy)}" fill="#fff" font-size="13" font-weight="700" font-family="var(--f-body)" paint-order="stroke" stroke="rgba(7,13,24,.85)" stroke-width="4">${txt}</text>`;
+    const cp=proj(pose(M,tcp).pCen); pathLab+=`<circle cx="${f1(cp[0])}" cy="${f1(cp[1])}" r="7" fill="none" stroke="var(--ball)" stroke-width="2.5"/>`+lab(cp,'擊球點',10,-10);
+    if(M.flight==='topspin'){let lo=null;pts.forEach(([tt,q])=>{if(tt<tcp&&tt>tcp-0.2&&(!lo||q[2]<lo[2]))lo=q;});
+      if(lo){const lp=proj(lo);pathLab+=`<circle cx="${f1(lp[0])}" cy="${f1(lp[1])}" r="5" fill="var(--lime)"/>`+lab(lp,'低點：比球低',10,16);}
+      const hi=pts[pts.length-1][1], hp=proj(hi); pathLab+=lab(hp,'收拍：比球高',10,-8);}
+  }
   const parts=[];
   const C=(a,b,ra,rb,fill,hl)=>parts.push(capsule(a,b,ra,rb,fill,hl));
   // tabi boots
@@ -433,7 +479,10 @@ function drawStage(M,t){
   parts.push(capsule(p.wr,p.wr,0.05,0.05,'var(--skin)',0.2));
   // paddle: handle + superellipse face
   C(p.wr,add(p.wr,mul(p.pd,0.14)),0.018,0.017,'#2c2f33',0.2);
-  {const u=p.pd, w=norm(sub([0,0,1],mul(u,u[2])));
+  {const u=p.pd; let w=norm(sub([0,0,1],mul(u,u[2])));
+   if(M.face){ // close the face: tip its top edge toward the net
+     const fu=u[1], fw=w[1]; const f=norm(sub(sub([0,1,0],mul(u,fu)),mul(w,fw))); const a=M.face*D2R;
+     w=norm(add(mul(w,Math.cos(a)),mul(f,Math.sin(a)))); }
    const pts=[];for(let i=0;i<32;i++){const th=i/32*2*Math.PI,c=Math.cos(th),sn=Math.sin(th);
      const x=Math.sign(c)*Math.abs(c)**0.55*0.135, y=Math.sign(sn)*Math.abs(sn)**0.55*0.095;
      pts.push(proj(add(p.pCen,add(mul(u,x),mul(w,y)))));}
@@ -444,7 +493,7 @@ function drawStage(M,t){
   // paddle trail behind the figure parts
   let trail='';for(let k=9;k>=1;k--){const tp=pose(M,Math.max(0,t-k*0.007)).pCen;
     trail+=dot(tp,11,'var(--c-arm)',`opacity="${(0.28*(1-k/10)).toFixed(2)}"`);}
-  s+=trail+parts.map(x=>x.s).join('');
+  s+=trail+parts.map(x=>x.s).join('')+pathLab;
   // teaching overlay: hip & shoulder axis lines (always visible)
   const axis=(cen,deg,len,col)=>line(add(cen,mul(rvec(deg),-len)),add(cen,mul(rvec(deg),len)),col,2.2,'stroke-dasharray="7 5" opacity=".95"');
   s+=axis([p.P[0],p.P[1],p.P[2]],p.ph,0.30,'var(--c-hip)')+axis(p.C,p.pc,0.32,'var(--c-chest)');
@@ -459,6 +508,11 @@ function drawStage(M,t){
     let b;
     if(t<=tc){const k=(t-tb0)/0.3;const B0=add(CP,M.loc==='kitchen'?[0.15,2.6,0.15]:[0.5,7.2,0.25]);
       b=add(lerp3(B0,CP,k),[0,0,Math.sin(Math.PI*k)*(M.loc==='kitchen'?0.18:0.55)]);}
+    else if(M.flight==='topspin'){ // dips under the downward Magnus force, then kicks forward off the bounce
+      const ts=(t-tc)*1.45, F=SIDE.top, z0=CP[2], tl=(F.vz+Math.sqrt(F.vz*F.vz+2*F.g*z0))/F.g; let y,z;
+      if(ts<=tl){y=F.vx*ts; z=z0+F.vz*ts-0.5*F.g*ts*ts;}
+      else{const t2=ts-tl, up=0.45*(F.g*tl-F.vz); y=F.vx*tl+F.vx*t2; z=Math.max(0,up*t2-0.5*9.81*t2*t2);}
+      b=[CP[0]-0.012*y,CP[1]+y,z];}
     else{b=add(CP,mul([-0.12,1,0.06],(t-tc)*26*pk));}
     const Bp=proj(b);
     if(b[1]<16&&Bp[3]>-cam.D+1.5){
@@ -478,6 +532,64 @@ function drawStage(M,t){
   const sp=val(M,'pad',t);
   document.getElementById('spd').textContent=Math.round(sp*100)+'%';
   document.getElementById('spdbar').style.width=Math.min(100,sp*100)+'%';
+}
+
+// ---------- topspin side view (schematic physics, no air drag) ----------
+const SIDE=(()=>{const v=18, th=14*D2R, z0=0.75, rho=1.2, A=Math.PI*0.037*0.037, m=0.026, CL=0.24;
+  const magnus=0.5*rho*CL*A*v*v/m;          // downward lift from the topspin, m/s^2
+  return {v,z0,flat:{vx:v*Math.cos(th),vz:v*Math.sin(th),g:9.81},top:{vx:v*Math.cos(th),vz:v*Math.sin(th),g:9.81+magnus}};})();
+function sideTraj(F,kick){const pts=[];const tl=(F.vz+Math.sqrt(F.vz*F.vz+2*F.g*SIDE.z0))/F.g;
+  for(let i=0;i<=60;i++){const ts=tl*i/60;pts.push([F.vx*ts,SIDE.z0+F.vz*ts-0.5*F.g*ts*ts,ts]);}
+  if(kick){const up=0.45*(F.g*tl-F.vz);for(let i=1;i<=40;i++){const t2=i*0.012;pts.push([F.vx*tl+F.vx*t2,Math.max(0,up*t2-0.5*9.81*t2*t2),tl+t2]);}}
+  return {pts,tl,land:F.vx*tl};}
+const SX=d=>330+d*38.5, SY=h=>250-h*72;
+function buildSide(){
+  const el=document.getElementById('side'); if(!el) return;
+  const top=sideTraj(SIDE.top,true), flat=sideTraj(SIDE.flat,false);
+  const poly=(pts,cut)=>pts.filter(p=>p[0]<=cut).map(p=>f1(SX(p[0]))+','+f1(SY(p[1]))).join(' ');
+  const T=(x,y,txt,col,size=17,anchor='start',w=700)=>`<text x="${x}" y="${y}" fill="${col}" font-size="${size}" font-weight="${w}" text-anchor="${anchor}" font-family="var(--f-body)">${txt}</text>`;
+  let s='';
+  // --- left: the swing ---
+  s+=`<line x1="14" y1="250" x2="290" y2="250" stroke="var(--court-line)" stroke-width="2" opacity=".6"/>`;
+  s+=`<circle cx="86" cy="96" r="27" fill="var(--suit)"/><rect x="62" y="120" width="48" height="74" rx="20" fill="var(--suit)"/>`;
+  s+=`<path d="M74 192 L64 248 M98 192 L112 248" stroke="var(--suit)" stroke-width="15" stroke-linecap="round"/>`;
+  s+=`<rect x="64" y="84" width="40" height="15" rx="7" fill="var(--skin)"/><path d="M60 80 L112 80" stroke="var(--lime)" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<path id="swingArc" d="M36 214 C96 252 176 236 182 170 C186 128 168 90 128 64" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<path d="M128 64 l16 -2 M128 64 l8 14" stroke="var(--lime)" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  s+=`<circle cx="36" cy="214" r="6" fill="var(--lime)"/>`;
+  // paddle at contact, face closed 10° (strong topspin 20° dashed), ball with forward spin
+  const pad=(deg,dash)=>{const a=deg*D2R,cx=182,cy=170,h=27;return `<line x1="${f1(cx-h*Math.sin(a))}" y1="${f1(cy+h*Math.cos(a))}" x2="${f1(cx+h*Math.sin(a))}" y2="${f1(cy-h*Math.cos(a))}" stroke="var(--c-arm)" stroke-width="${dash?3:7}" stroke-linecap="round" ${dash?'stroke-dasharray="4 4" opacity=".7"':''}/>`;};
+  s+=`<line x1="182" y1="140" x2="182" y2="200" stroke="var(--court-line)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".6"/>`;
+  s+=pad(20,true)+pad(10,false);
+  s+=`<circle cx="202" cy="170" r="10" fill="var(--ball)"/><path d="M194 157 A15 15 0 0 1 216 162" fill="none" stroke="var(--ball)" stroke-width="2.5"/><path d="M216 162 l-7 -2 M216 162 l-1 -7" stroke="var(--ball)" stroke-width="2.5" stroke-linecap="round"/>`;
+  s+=`<circle id="sidePaddleDot" r="7" fill="#fff" stroke="var(--lime)" stroke-width="3" cx="36" cy="214"/>`;
+  s+=T(18,286,'低點：比球低數英吋','var(--lime)',15);
+  s+=T(214,214,'拍面封閉','var(--panel-fg)',15)+T(214,233,'5°–15°','var(--c-arm)',17,'start',800);
+  s+=T(140,48,'收拍到肩膀以上','var(--panel-fg)',15)+T(222,140,'上旋','var(--ball)',15);
+  // --- right: the flight ---
+  s+=`<rect x="${SX(13.4)}" y="30" width="${f1(SX(17)-SX(13.4))}" height="220" fill="#ff6f7d" opacity=".08"/>`;
+  s+=`<line x1="${SX(0)}" y1="250" x2="${SX(17)}" y2="250" stroke="var(--court-line)" stroke-width="2" opacity=".6"/>`;
+  [[0,'你的底線'],[6.7,'球網'],[13.4,'對手底線']].forEach(([d,n])=>{s+=`<line x1="${SX(d)}" y1="250" x2="${SX(d)}" y2="258" stroke="var(--court-line)" stroke-width="2"/>`+T(SX(d),278,n,'var(--panel-muted)',14,'middle',500);});
+  s+=`<line x1="${SX(6.7)}" y1="250" x2="${SX(6.7)}" y2="${SY(0.86)}" stroke="var(--court-line)" stroke-width="4"/>`;
+  s+=T(SX(15.2),48,'出界','#ff9aa5',15,'middle');
+  s+=`<polyline points="${poly(flat.pts,17)}" fill="none" stroke="var(--panel-muted)" stroke-width="3" stroke-dasharray="8 6"/>`;
+  s+=`<polyline points="${poly(top.pts,17)}" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<circle cx="${f1(SX(top.land))}" cy="250" r="5" fill="var(--lime)"/>`;
+  s+=T(SX(9.2),SY(1.9),'平擊：同樣角度和速度 → 飛出底線','var(--panel-muted)',15);
+  s+=T(SX(0.9),232,'上旋：負升力讓球下墜（Dip）','var(--lime)',15);
+  s+=T(SX(top.land)+8,SY(0.45),'落地後向前竄躍（Kick）','var(--lime)',15);
+  s+=`<circle id="sideFlat" r="7" fill="var(--panel-muted)" cx="-20" cy="-20"/><circle id="sideTop" r="8" fill="var(--ball)" stroke="#fff" stroke-width="1.5" cx="-20" cy="-20"/>`;
+  el.innerHTML=s;
+  SIDE.flatT=flat; SIDE.topT=top;
+}
+function updateSide(M,t){
+  const arc=document.getElementById('swingArc'), dotEl=document.getElementById('sidePaddleDot'); if(!arc) return;
+  const k=S((t-M.lift.m)/M.lift.w), L=arc.getTotalLength(), q=arc.getPointAtLength(k*L);
+  dotEl.setAttribute('cx',f1(q.x)); dotEl.setAttribute('cy',f1(q.y));
+  const ts=(t-M.pad.m)*1.45;
+  const at=(T,el)=>{const P=T.pts; if(ts<0){el.setAttribute('cx',-20);return;} let p=P[P.length-1]; for(const a of P){if(a[2]>=ts){p=a;break;}}
+    if(p[0]>17){el.setAttribute('cx',-20);return;} el.setAttribute('cx',f1(SX(p[0]))); el.setAttribute('cy',f1(SY(p[1])));};
+  at(SIDE.flatT,document.getElementById('sideFlat')); at(SIDE.topT,document.getElementById('sideTop'));
 }
 
 // ---------- chart ----------
@@ -539,6 +651,7 @@ function renderCard(M){card.innerHTML=`<h2>${M.title}</h2><p>${M.body}</p><p cla
 
 // ---------- playback ----------
 let mode='drive', M=MODES[mode], t=0, playing=true, rate=0.7, hold=0, last=null;
+const sideEl=document.getElementById('sideview');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scrub=document.getElementById('scrub'), playBtn=document.getElementById('play');
 const T0=0.15,T1=0.8;
@@ -548,6 +661,7 @@ function render(){
   for(const k of ['yaw','pitch','D','scale','cx','cy']){const d=tg[k]-cam[k]; if(Math.abs(d)>1e-3){cam[k]+=d*0.15;moving=true;} else cam[k]=tg[k];}
   cam.c=cam.c.map((v,i)=>{const d=tg.c[i]-v; if(Math.abs(d)>1e-4){moving=true;return v+d*0.15;} return tg.c[i];});
   drawStage(M,t); updateChart(M,t); updateRelay(M,t); updateCaption(M,t);
+  if(!sideEl.hidden) updateSide(M,t);
   scrub.value=Math.round((t-T0)/(T1-T0)*1000);
   return moving;
 }
@@ -570,12 +684,13 @@ document.querySelectorAll('.viewseg button').forEach(b=>b.addEventListener('clic
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   mode=b.dataset.mode; M=MODES[mode]; t=T0; hold=0; lastCap='';
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  drawChart(M); renderCard(M); if(!reduce) setPlaying(true);
+  drawChart(M); renderCard(M); sideEl.hidden=(mode!=='topspin'); if(!reduce) setPlaying(true);
 }));
+document.getElementById('pathbtn').addEventListener('click',e=>{showPath=!showPath;e.currentTarget.setAttribute('aria-pressed',String(showPath));});
 stations.forEach((el,i)=>el.addEventListener('click',()=>{const pk=peakOf(M,SEGS[i].k); if(pk.v<0.03) return; t=pk.t; hold=0; setPlaying(false);}));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playBtn.click();}});
 
-drawChart(M); renderCard(M);
+drawChart(M); renderCard(M); buildSide();
 t=T0;
 if(reduce){t=0.5;setPlaying(false);}
 render();
