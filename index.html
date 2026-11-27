@@ -26,7 +26,7 @@
   --bg:#f1f4f6; --fg:#14213a; --muted:#536173; --card:#ffffff; --line:#d3dbe1; --accent:#4d7c0f;
   /* court panel: same in both themes (a court is a court) */
   --court:#173a4f; --court-2:#1d4a63; --kitchen:#245a6c; --court-line:#e9f1f4; --ball-ink:#0a1220; --lime:#a3e635; --logo-mark:#a3e635; --logo-word:#0a1220; --logo-pb:#4d7c0f; --logo-sub:#4a5568; --panel-fg:#e8f0f3; --panel-muted:#9db3bf; --panel-edge:#2a536a;
-  --c-foot:#f2a541; --c-hip:#43d1a7; --c-chest:#a9adff; --c-arm:#ff6f7d; --ball:#f4e04d; --body:#d6e2e8; --skin:#d9bda6; --shirt:#f3f6f8; --shorts:#24333f;
+  --c-foot:#f2a541; --c-hip:#43d1a7; --c-chest:#a9adff; --c-arm:#ff6f7d; --ball:#f4e04d; --body:#d6e2e8; --skin:#d9bda6; --shirt:#f3f6f8; --shorts:#24333f; --suit:#252f48; --wrap:#3d4a6b;
   --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --f-num:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
 }
@@ -150,13 +150,14 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
 
   <section class="viz" aria-label="發力時序動畫">
     <div class="stage">
-      <svg id="stage" viewBox="0 0 640 520" role="img" aria-label="球員揮拍動畫：髖、肩、手臂、球拍以不同顏色標示"></svg>
+      <svg id="stage" viewBox="0 0 640 520" role="img" aria-label="小忍者揮拍動畫：髖、肩、手臂、球拍以不同顏色標示"></svg>
       <div class="hud">
         <div class="row"><span>髖肩分離角</span><span class="num" id="sep">0°</span></div>
         <div class="row"><span>球拍速度</span><span class="meter"><i id="spdbar"></i></span><span class="num" id="spd">0%</span></div>
       </div>
       <div class="viewseg seg" role="group" aria-label="視角">
         <button data-view="behind" aria-pressed="true">斜後方</button>
+        <button data-view="front" aria-pressed="false">正面</button>
         <button data-view="top" aria-pressed="false">俯視</button>
       </div>
     </div>
@@ -263,37 +264,44 @@ const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/
 const rvec=deg=>[Math.cos(deg*D2R),-Math.sin(deg*D2R),0];
 const fvec=deg=>[Math.sin(deg*D2R),Math.cos(deg*D2R),0];
 const dir=(deg,e)=>[Math.cos(deg*D2R)*Math.cos(e),-Math.sin(deg*D2R)*Math.cos(e),Math.sin(e)];
+// Chibi ninja proportions (metres): big head, short limbs; the paddle stays real size.
+const CH={headR:0.19, torso:0.29, ua:0.19, fa:0.17, hipW:0.105, shW:0.15};
 function pose(M,t){
   const gs=S((t-M.ground.m)/(M.ground.w*1.4))*M.ground.a;   // 0..a : how much the legs have pushed
   const ph=ang(M.hip,t), pc=ang(M.chest,t);
   const au=ang({...M.arm,m:M.arm.m-.012,w:M.arm.w*1.1},t), af=ang(M.arm,t), ap=ang(M.pad,t);
   const kitchen=M.loc==='kitchen';
-  const P=[0.07-0.12*gs,0.02*gs,(kitchen?0.80:0.84)+0.05*gs];
+  const P=[0.06-0.10*gs,0.02*gs,(kitchen?0.48:0.52)+0.04*gs];
   const rh=rvec(ph), fh=fvec(ph), rc=rvec(pc), fc=fvec(pc);
-  const lean=kitchen?0.09:0.06;
-  const C=add(P,[fc[0]*lean,fc[1]*lean+0.02,0.47]);
-  const N=add(C,[0,0.01,0.09]);
-  const hf=fvec(pc*0.35);
-  const H=add(N,[hf[0]*0.03,hf[1]*0.03,0.13]);
-  const hipL=add(P,mul(rh,-0.12)), hipR=add(P,mul(rh,0.12));
-  const shL=add(C,mul(rc,-0.19)), shR=add(C,mul(rc,0.19));
-  const footL=[-0.27,0.14,0], footR=[0.27,-0.1,0];
-  const bend=(kitchen?0.15:0.13)*(1-0.55*gs)+0.03;
-  const knee=(hip,foot,side)=>add(lerp3(hip,foot,0.5),[side*0.04+fh[0]*bend,fh[1]*bend+0.03,0.02]);
+  const lean=kitchen?0.07:0.05;
+  const C=add(P,[fc[0]*lean,fc[1]*lean+0.015,CH.torso]);
+  const N=add(C,[0,0.01,0.04]);
+  const hf=fvec(pc*0.35), hr=rvec(pc*0.35);
+  const H=add(N,[hf[0]*0.02,hf[1]*0.02,CH.headR+0.01]);
+  const hipL=add(P,mul(rh,-CH.hipW)), hipR=add(P,mul(rh,CH.hipW));
+  const shL=add(C,mul(rc,-CH.shW)), shR=add(C,mul(rc,CH.shW));
+  const footL=[-0.2,0.11,0], footR=[0.2,-0.07,0];
+  const bend=(kitchen?0.12:0.10)*(1-0.55*gs)+0.02;
+  const knee=(hip,foot,side)=>add(lerp3(hip,foot,0.5),[side*0.035+fh[0]*bend,fh[1]*bend+0.025,0.015]);
   const kL=knee(hipL,footL,-1), kR=knee(hipR,footR,1);
   const [e1,e2,e3]=M.elev;
-  const elb=add(shR,mul(dir(au,e1),0.29));
-  const wr=add(elb,mul(dir(af,e2),0.26));
+  const elb=add(shR,mul(dir(au,e1),CH.ua));
+  const wr=add(elb,mul(dir(af,e2),CH.fa));
   const pd=dir(ap,e3);
   const pCen=add(wr,mul(pd,0.27));
-  const elbL=add(add(shL,mul(fc,0.13)),add(mul(rc,-0.05),[0,0,-0.21]));
-  const hdL=add(add(elbL,mul(fc,0.2)),add(mul(rc,0.09),[0,0,0.06]));
-  return {P,C,N,H,hf,hipL,hipR,shL,shR,footL,footR,kL,kR,elb,wr,pd,pCen,elbL,hdL,ph,pc,fh,fc,gs};
+  const elbL=add(add(shL,mul(fc,0.09)),add(mul(rc,-0.04),[0,0,-0.13]));
+  const hdL=add(add(elbL,mul(fc,0.13)),add(mul(rc,0.06),[0,0,0.05]));
+  return {P,C,N,H,hf,hr,hipL,hipR,shL,shR,footL,footR,kL,kR,elb,wr,pd,pCen,elbL,hdL,ph,pc,fh,fc,gs};
 }
+// a point on the head's surface: az = degrees round from the face, el = degrees up
+const headPt=(p,az,el,k=1)=>{const a=az*D2R,e=el*D2R,R=CH.headR*k;
+  return add(p.H,add(mul(add(mul(p.hf,Math.cos(a)),mul(p.hr,Math.sin(a))),R*Math.cos(e)),[0,0,R*Math.sin(e)]));};
+const knotPt=p=>headPt(p,180,22,1.02);
 
 // ---------- camera ----------
 const VIEWS={
-  behind:{yaw:-0.36,pitch:0.40,D:6,scale:225,cx:300,cy:262,c:[0.12,0.25,0.95]},
+  behind:{yaw:-0.36,pitch:0.40,D:6,scale:270,cx:300,cy:262,c:[0.12,0.2,0.66]},
+  front:{yaw:Math.PI+0.55,pitch:0.26,D:6,scale:340,cx:320,cy:250,c:[0.12,0.1,0.62]},
   top:{yaw:0,pitch:Math.PI/2-0.0001,D:400,scale:330,cx:310,cy:250,c:[0.12,0.12,0]}
 };
 let cam={...VIEWS.behind,c:[...VIEWS.behind.c]}, camTarget='behind';
@@ -328,24 +336,28 @@ function capsule(a,b,ra,rb,fill,hl=0.3){
 function courtSVG(M){
   const kitchen=M.loc==='kitchen';
   const netY=kitchen?2.38:6.2, kl=netY-2.13, base=Math.max(netY-6.7,-1.6), W=3.05, x0=-0.6;
+  // looking from the net side, nothing beyond the camera may be drawn
+  const front=Math.cos(cam.yaw)<0, ymax=front?Math.min(netY,cam.c[1]+cam.D*0.45):netY;
   const poly=(pts,fill,ex='')=>`<polygon points="${pts.map(pt).join(' ')}" fill="${fill}" ${ex}/>`;
   let s='';
-  s+=poly([[x0-W,base,0],[x0+W,base,0],[x0+W,netY,0],[x0-W,netY,0]],'var(--court)');
-  s+=poly([[x0-W,kl,0],[x0+W,kl,0],[x0+W,netY,0],[x0-W,netY,0]],'var(--kitchen)');
+  s+=poly([[x0-W,base,0],[x0+W,base,0],[x0+W,ymax,0],[x0-W,ymax,0]],'var(--court)');
+  if(kl<ymax) s+=poly([[x0-W,kl,0],[x0+W,kl,0],[x0+W,ymax,0],[x0-W,ymax,0]],'var(--kitchen)');
   const L=(a,b,w=2)=>line(a,b,'var(--court-line)',w,'opacity=".7"');
-  s+=L([x0-W,kl,0],[x0+W,kl,0],2.4);
+  if(kl<ymax) s+=L([x0-W,kl,0],[x0+W,kl,0],2.4);
   if(netY-6.7>=-1.6) s+=L([x0-W,netY-6.7,0],[x0+W,netY-6.7,0],2.4);
-  s+=L([x0,base,0],[x0,kl,0],1.6);
-  s+=L([x0-W,base,0],[x0-W,netY,0]); s+=L([x0+W,base,0],[x0+W,netY,0]);
-  s+=poly([[x0-W-.3,netY,0],[x0+W+.3,netY,0],[x0+W+.3,netY,.91],[x0,netY,.86],[x0-W-.3,netY,.91]],'url(#netmesh)');
-  s+=line([x0-W-.3,netY,.91],[x0,netY,.86],'var(--court-line)',2.4)+line([x0,netY,.86],[x0+W+.3,netY,.91],'var(--court-line)',2.4);
-  s+=line([x0-W-.3,netY,0],[x0-W-.3,netY,.91],'#c9d3d8',3)+line([x0+W+.3,netY,0],[x0+W+.3,netY,.91],'#c9d3d8',3);
-  const lbl=proj([x0-W+0.25,kl-0.3,0]);
-  s+=`<text x="${lbl[0].toFixed(0)}" y="${lbl[1].toFixed(0)}" fill="var(--court-line)" opacity=".65" font-size="12" font-family="var(--f-body)">廚房線</text>`;
+  s+=L([x0,base,0],[x0,Math.min(kl,ymax),0],1.6);
+  s+=L([x0-W,base,0],[x0-W,ymax,0]); s+=L([x0+W,base,0],[x0+W,ymax,0]);
+  if(netY<=ymax){
+    s+=poly([[x0-W-.3,netY,0],[x0+W+.3,netY,0],[x0+W+.3,netY,.91],[x0,netY,.86],[x0-W-.3,netY,.91]],'url(#netmesh)');
+    s+=line([x0-W-.3,netY,.91],[x0,netY,.86],'var(--court-line)',2.4)+line([x0,netY,.86],[x0+W+.3,netY,.91],'var(--court-line)',2.4);
+    s+=line([x0-W-.3,netY,0],[x0-W-.3,netY,.91],'#c9d3d8',3)+line([x0+W+.3,netY,0],[x0+W+.3,netY,.91],'#c9d3d8',3);
+  }
+  if(kl<ymax){const lbl=proj([x0-W+0.25,kl-0.3,0]);
+    s+=`<text x="${lbl[0].toFixed(0)}" y="${lbl[1].toFixed(0)}" fill="var(--court-line)" opacity=".65" font-size="12" font-family="var(--f-body)">廚房線</text>`;}
   return s;
 }
 const DEFS=`<defs>
-<radialGradient id="gHead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f6eadf"/><stop offset=".7" stop-color="#d9bda6"/><stop offset="1" stop-color="#b8977d"/></radialGradient>
+<radialGradient id="gHood" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#46557a"/><stop offset=".55" stop-color="#26304a"/><stop offset="1" stop-color="#151b2b"/></radialGradient>
 <radialGradient id="gBall" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fffbd0"/><stop offset=".6" stop-color="#f4e04d"/><stop offset="1" stop-color="#c2ad1d"/></radialGradient>
 <pattern id="netmesh" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="rgba(8,18,26,.30)"/><path d="M0 0L6 6M6 0L0 6" stroke="rgba(255,255,255,.10)" stroke-width=".7"/></pattern>
 <linearGradient id="gPad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f99"/><stop offset="1" stop-color="#d9475a"/></linearGradient>
@@ -357,45 +369,68 @@ function drawStage(M,t){
   let s=DEFS+courtSVG(M);
   // shadows
   const sh=proj([p.P[0],p.P[1]+0.02,0]);
-  s+=`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(70*sh[2])}" ry="${f1((cam.pitch>1.2?48:20)*sh[2])}" fill="rgba(0,0,0,.28)"/>`;
+  s+=`<ellipse cx="${f1(sh[0])}" cy="${f1(sh[1])}" rx="${f1(62*sh[2])}" ry="${f1((cam.pitch>1.2?44:18)*sh[2])}" fill="rgba(0,0,0,.28)"/>`;
   const g=gnd(M.ground,t);
   if(g>0.05){[p.footL,p.footR].forEach(f=>{const A=proj(f);
     s+=`<ellipse cx="${f1(A[0])}" cy="${f1(A[1])}" rx="${f1((14+40*g)*A[2])}" ry="${f1((cam.pitch>1.2?14+40*g:6+14*g)*A[2])}" fill="none" stroke="var(--c-foot)" stroke-width="3" opacity="${Math.min(1,g*1.2).toFixed(2)}"/>`;
-    s+=line(add(f,[0,0,0.03]),add(f,[0,0,0.05+0.38*g]),'var(--c-foot)',4,`opacity="${Math.min(1,g*1.3).toFixed(2)}"`);
+    s+=line(add(f,[0,0,0.03]),add(f,[0,0,0.05+0.32*g]),'var(--c-foot)',4,`opacity="${Math.min(1,g*1.3).toFixed(2)}"`);
   });}
   const parts=[];
   const C=(a,b,ra,rb,fill,hl)=>parts.push(capsule(a,b,ra,rb,fill,hl));
-  // shoes
-  [[p.footL,-1],[p.footR,1]].forEach(([f])=>C(add(f,[0,-0.06,0.035]),add(f,[0,0.13,0.03]),0.042,0.038,'var(--c-foot)',0.25));
-  // legs: shin, thigh, shorts
+  // tabi boots
+  [p.footL,p.footR].forEach(f=>C(add(f,[0,-0.05,0.045]),add(f,[0,0.10,0.04]),0.058,0.05,'var(--c-foot)',0.25));
+  // legs in the ninja suit, with a light shin wrap
   [[p.footL,p.kL,p.hipL],[p.footR,p.kR,p.hipR]].forEach(([f,k,h])=>{
-    C(add(f,[0,0,0.07]),k,0.035,0.048,'var(--skin)');
-    C(k,h,0.05,0.068,'var(--skin)');
-    C(lerp3(h,k,0.45),h,0.072,0.08,'var(--shorts)',0.12);
+    C(add(f,[0,0,0.07]),k,0.056,0.068,'var(--suit)',0.14);
+    C(lerp3(add(f,[0,0,0.07]),k,0.12),lerp3(add(f,[0,0,0.07]),k,0.5),0.061,0.068,'var(--wrap)',0.1);
+    C(k,h,0.072,0.092,'var(--suit)',0.14);
   });
-  // torso as rounded volume
-  {const hl=add(p.P,mul(rvec(p.ph),-0.15)), hr=add(p.P,mul(rvec(p.ph),0.15));
-   const sl=add(p.C,mul(rvec(p.pc),-0.17)), sr=add(p.C,mul(rvec(p.pc),0.17));
-   const pts=[hl,hr,sr,sl].map(proj);const d=pts.reduce((a,b)=>a+b[3],0)/4;const sw=0.11*cam.scale*pts[0][2];
+  // torso: a rounded volume in the suit colour
+  {const hl=add(p.P,mul(rvec(p.ph),-0.13)), hr=add(p.P,mul(rvec(p.ph),0.13));
+   const sl=add(p.C,mul(rvec(p.pc),-0.13)), sr=add(p.C,mul(rvec(p.pc),0.13));
+   const pts=[hl,hr,sr,sl].map(proj);const d=pts.reduce((a,b)=>a+b[3],0)/4;const sw=0.16*cam.scale*pts[0][2];
    const ps=pts.map(q=>f1(q[0])+','+f1(q[1])).join(' ');
-   parts.push({d,s:`<polygon points="${ps}" fill="var(--shirt)" stroke="var(--shirt)" stroke-width="${f1(sw)}" stroke-linejoin="round"/><polygon points="${ps}" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="${f1(sw*0.4)}" stroke-linejoin="round"/>`});
-   // belt (hip colour) and yoke (chest colour) sit on the torso surface
-   const belt=capsule(add(p.P,mul(rvec(p.ph),-0.16)),add(p.P,mul(rvec(p.ph),0.16)),0.042,0.042,'var(--c-hip)',0.25);belt.d=d-0.02;parts.push(belt);
-   const yoke=capsule(add(p.C,mul(rvec(p.pc),-0.2)),add(p.C,mul(rvec(p.pc),0.2)),0.045,0.045,'var(--c-chest)',0.25);yoke.d=d-0.021;parts.push(yoke);
+   parts.push({d,s:`<polygon points="${ps}" fill="var(--suit)" stroke="var(--suit)" stroke-width="${f1(sw)}" stroke-linejoin="round"/><polygon points="${ps}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${f1(sw*0.45)}" stroke-linejoin="round"/>`});
+   // obi belt (hip colour) and collar scarf (chest colour) sit on the torso surface
+   const belt=capsule(add(p.P,mul(rvec(p.ph),-0.16)),add(p.P,mul(rvec(p.ph),0.16)),0.05,0.05,'var(--c-hip)',0.25);belt.d=d-0.02;parts.push(belt);
+   const yoke=capsule(add(p.C,mul(rvec(p.pc),-0.17)),add(p.C,mul(rvec(p.pc),0.17)),0.05,0.05,'var(--c-chest)',0.25);yoke.d=d-0.021;parts.push(yoke);
   }
-  // neck + head with cap brim showing facing direction
-  C(p.C,p.N,0.045,0.04,'var(--skin)');
-  {const Hp=proj(p.H);const r=0.105*cam.scale*Hp[2];
-   parts.push({d:Hp[3],s:`<circle cx="${f1(Hp[0])}" cy="${f1(Hp[1])}" r="${f1(r)}" fill="url(#gHead)"/>`});
-   const capTop=capsule(add(p.H,[0,0,0.035]),add(p.H,[-p.hf[0]*0.02,-p.hf[1]*0.02,0.06]),0.095,0.085,'var(--shorts)',0.15);capTop.d=Hp[3]-0.005;parts.push(capTop);
-   const brim=capsule(add(p.H,[p.hf[0]*0.06,p.hf[1]*0.06,0.045]),add(p.H,[p.hf[0]*0.16,p.hf[1]*0.16,0.04]),0.05,0.04,'var(--shorts)',0);brim.d=Hp[3]-0.006;parts.push(brim);}
-  // left arm
-  C(p.shL,p.elbL,0.042,0.036,'var(--skin)');C(p.elbL,p.hdL,0.034,0.028,'var(--skin)');
-  // right arm (hitting arm) + sleeve
-  C(p.shR,p.elb,0.045,0.038,'var(--skin)');C(p.elb,p.wr,0.036,0.03,'var(--skin)');
-  C(p.shR,lerp3(p.shR,p.elb,0.35),0.06,0.05,'var(--shirt)',0.15);
-  // wristband marks the hitting chain
-  C(lerp3(p.elb,p.wr,0.82),p.wr,0.034,0.032,'var(--c-arm)',0.2);
+  // head: a big hooded head with a face window, eyes, and the lime headband
+  {const Hp=proj(p.H), R=CH.headR, r=R*cam.scale*Hp[2], hd=Hp[3];
+   // from above, the big head would hide the hips and shoulders: see through it
+   const op=cam.pitch>1.2?0.5:1;
+   parts.push({d:hd,s:`<circle cx="${f1(Hp[0])}" cy="${f1(Hp[1])}" r="${f1(r)}" fill="url(#gHood)" opacity="${op}"/>`});
+   // face window: a band of the sphere around the facing direction
+   const fc=proj(headPt(p,0,2));
+   if(fc[3]<hd-R*0.25){
+     const top=[],bot=[];for(let a=-56;a<=56;a+=8){top.push(proj(headPt(p,a,19,1.005)));bot.unshift(proj(headPt(p,a,-16,1.005)));}
+     const ring=top.concat(bot);
+     parts.push({d:hd-0.01,s:`<polygon points="${ring.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="var(--skin)" stroke="var(--skin)" stroke-width="${f1(r*0.12)}" stroke-linejoin="round"/>`});
+     [-21,21].forEach(a=>{const E=proj(headPt(p,a,1,1.01));if(E[3]<hd-R*0.15){const er=0.033*cam.scale*E[2];
+       parts.push({d:hd-0.012,s:`<ellipse cx="${f1(E[0])}" cy="${f1(E[1])}" rx="${f1(er*0.82)}" ry="${f1(er)}" fill="#10131c"/><circle cx="${f1(E[0]-er*0.25)}" cy="${f1(E[1]-er*0.35)}" r="${f1(er*0.32)}" fill="#fff"/>`});}});
+   }
+   // headband ring, drawn in short pieces so the far side hides behind the head
+   for(let a=0;a<360;a+=15){const A=headPt(p,a,24,1.03),B=headPt(p,a+15,24,1.03);
+     const seg=capsule(A,B,0.022,0.022,'var(--lime)',0);if(op<1)seg.s=`<g opacity="${op}">${seg.s}</g>`;parts.push(seg);}
+   // knot and two tails that trail behind the way the head is moving
+   const K=knotPt(p), K0=knotPt(pose(M,Math.max(0,t-0.012)));
+   let lag=mul(sub(K,K0),-0.003/0.012); lag[2]=Math.min(lag[2],0); const lm=Math.hypot(...lag); if(lm>0.1) lag=mul(lag,0.1/lm);
+   const sway=0.012*Math.sin(t*55);
+   const back=mul(p.hf,-1);
+   [[1,0],[-1,0.03]].forEach(([side,dz])=>{
+     const mid=add(K,add(mul(back,0.07),add(mul(p.hr,side*0.025),add(mul(lag,0.5),[0,0,-0.05+dz]))));
+     const end=add(K,add(mul(back,0.13),add(mul(p.hr,side*0.06+sway),add(lag,[0,0,-0.15+dz]))));
+     C(K,mid,0.022,0.018,'var(--lime)',0.2);C(mid,end,0.018,0.008,'var(--lime)',0.2);
+   });
+   parts.push(capsule(K,K,0.032,0.032,'var(--lime)',0));
+  }
+  // left arm (suit) and hand
+  C(p.shL,p.elbL,0.06,0.05,'var(--suit)',0.14);C(p.elbL,p.hdL,0.05,0.042,'var(--suit)',0.14);
+  parts.push(capsule(p.hdL,p.hdL,0.048,0.048,'var(--skin)',0.2));
+  // right (hitting) arm, wristband, hand
+  C(p.shR,p.elb,0.062,0.052,'var(--suit)',0.14);C(p.elb,p.wr,0.052,0.044,'var(--suit)',0.14);
+  C(lerp3(p.elb,p.wr,0.7),p.wr,0.05,0.047,'var(--c-arm)',0.2);
+  parts.push(capsule(p.wr,p.wr,0.05,0.05,'var(--skin)',0.2));
   // paddle: handle + superellipse face
   C(p.wr,add(p.wr,mul(p.pd,0.14)),0.018,0.017,'#2c2f33',0.2);
   {const u=p.pd, w=norm(sub([0,0,1],mul(u,u[2])));
@@ -412,22 +447,23 @@ function drawStage(M,t){
   s+=trail+parts.map(x=>x.s).join('');
   // teaching overlay: hip & shoulder axis lines (always visible)
   const axis=(cen,deg,len,col)=>line(add(cen,mul(rvec(deg),-len)),add(cen,mul(rvec(deg),len)),col,2.2,'stroke-dasharray="7 5" opacity=".95"');
-  s+=axis([p.P[0],p.P[1],p.P[2]],p.ph,0.34,'var(--c-hip)')+axis(p.C,p.pc,0.36,'var(--c-chest)');
+  s+=axis([p.P[0],p.P[1],p.P[2]],p.ph,0.30,'var(--c-hip)')+axis(p.C,p.pc,0.32,'var(--c-chest)');
   // wrist stress
   const stress=M.stress&&t>.34&&t<.54;
   if(stress){const W=proj(p.wr);const pulse=1+0.25*Math.sin(t*300);
     s+=`<circle cx="${f1(W[0])}" cy="${f1(W[1])}" r="${f1(13*pulse*W[2])}" fill="rgba(255,40,60,.35)" stroke="#ff3b3b" stroke-width="2.5"/>`;
     s+=`<text x="${(W[0]+16).toFixed(0)}" y="${(W[1]-12).toFixed(0)}" fill="#fff" font-size="15" font-weight="900" font-family="var(--f-body)" paint-order="stroke" stroke="#b3001b" stroke-width="4">手腕代償！</text>`;}
-  // ball
+  // ball (hidden while it is behind or right in front of the camera)
   const tc=M.pad.m, CP=pose(M,tc).pCen, pk=peakOf(M,'pad').v, tb0=tc-0.3;
   if(t>=tb0){
     let b;
     if(t<=tc){const k=(t-tb0)/0.3;const B0=add(CP,M.loc==='kitchen'?[0.15,2.6,0.15]:[0.5,7.2,0.25]);
       b=add(lerp3(B0,CP,k),[0,0,Math.sin(Math.PI*k)*(M.loc==='kitchen'?0.18:0.55)]);}
     else{b=add(CP,mul([-0.12,1,0.06],(t-tc)*26*pk));}
-    if(b[1]<16){
+    const Bp=proj(b);
+    if(b[1]<16&&Bp[3]>-cam.D+1.5){
       const Bs=proj([b[0],b[1],0]);s+=`<ellipse cx="${f1(Bs[0])}" cy="${f1(Bs[1])}" rx="${f1(8*Bs[2])}" ry="${f1((cam.pitch>1.2?8:3)*Bs[2])}" fill="rgba(0,0,0,.3)"/>`;
-      const Bp=proj(b),r=0.037*cam.scale*Bp[2];
+      const r=0.037*cam.scale*Bp[2];
       s+=`<circle cx="${f1(Bp[0])}" cy="${f1(Bp[1])}" r="${f1(Math.max(r,3))}" fill="url(#gBall)"/>`;
       if(r>5)[[-.35,-.2],[.25,-.3],[0,.3],[.4,.2]].forEach(([ox,oy])=>s+=`<circle cx="${f1(Bp[0]+ox*r)}" cy="${f1(Bp[1]+oy*r)}" r="${f1(r*0.14)}" fill="#a8961a" opacity=".7"/>`);
     }
@@ -435,6 +471,7 @@ function drawStage(M,t){
       s+=`<circle cx="${f1(A[0])}" cy="${f1(A[1])}" r="${f1(rr)}" fill="none" stroke="var(--ball)" stroke-width="3" opacity="${(1-fl/0.06).toFixed(2)}"/>`;}
   }
   if(cam.pitch>1.2){s+=`<text x="320" y="508" text-anchor="middle" fill="var(--panel-muted)" font-size="13" font-family="var(--f-body)">從頭頂往下看・上方是球網・虛線＝髖線與肩線</text>`;}
+  else if(Math.cos(cam.yaw)<-0.5){s+=`<text x="320" y="508" text-anchor="middle" fill="var(--panel-muted)" font-size="13" font-family="var(--f-body)">從球網這一側看過來</text>`;}
   stage.innerHTML=s;
   const sep=Math.round(p.pc-p.ph);
   document.getElementById('sep').textContent=Math.max(0,sep)+'°';
