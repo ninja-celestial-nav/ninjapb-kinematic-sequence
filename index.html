@@ -116,6 +116,15 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
 .meter{width:90px;height:8px;border-radius:4px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--c-arm);border-radius:4px}
 .viewseg{position:absolute;right:10px;top:10px}
+.sidehint{position:absolute;right:10px;top:50px;appearance:none;border:0;font:inherit;font-size:13px;font-weight:800;background:var(--lime);color:var(--ball-ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.sidehint:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:560px){.stage{display:flex;flex-direction:column}.viewseg{position:static;display:flex;margin:6px 8px;order:3}.viewseg button{flex:1;font-size:13px;padding:6px 4px}.sidehint{position:static;order:4;align-self:center;margin:0 8px 8px;font-size:12px}.hud{font-size:12px}.hud .num{font-size:15px}.hud .meter{width:56px}}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.card-actions .fix-btn{margin-top:0}
+.copy-btn{appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--fg);background:var(--raised);border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.copy-btn:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.copy-url{font-size:13px;color:var(--muted);user-select:all;word-break:break-all}
+.cmpview button{color:var(--muted)}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .chart{background:rgba(0,0,0,.16);border-radius:10px;padding:8px 8px 2px}
 .chart svg{display:block;width:100%;height:auto}
@@ -188,9 +197,11 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
       </div>
       <div class="viewseg seg" role="group" aria-label="視角">
         <button data-view="behind" aria-pressed="true">斜後方</button>
+        <button data-view="side" aria-pressed="false">側面</button>
         <button data-view="front" aria-pressed="false">正面</button>
         <button data-view="top" aria-pressed="false">俯視</button>
       </div>
+      <button class="sidehint" id="sidehint" hidden>看側面：低到高最清楚 →</button>
     </div>
 
     <div class="side">
@@ -213,10 +224,12 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
         <button data-sp="0.35" aria-pressed="false">超慢</button>
         <button data-sp="0.7" aria-pressed="true">慢</button>
         <button data-sp="1.4" aria-pressed="false">中</button>
+        <button data-sp="2.45" aria-pressed="false">原速</button>
       </div>
       <div class="seg" role="group" aria-label="顯示">
         <button id="pathbtn" aria-pressed="true">揮拍軌跡</button>
         <button id="ghostbtn" aria-pressed="true" hidden>疊上正確動作</button>
+        <button id="leftybtn" aria-pressed="false">左手持拍</button>
       </div>
     </div>
   </section>
@@ -248,6 +261,7 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
         <button class="sbtn mark" id="cmpMarkHit">這格是擊球瞬間</button>
         <button class="sbtn" id="cmpSync" aria-pressed="false">跟動畫同步</button>
         <button class="sbtn" id="cmpMirror" aria-pressed="false">左右翻轉</button>
+        <div class="seg cmpview" role="group" aria-label="小忍者的視角"><button data-view="behind" aria-pressed="true">斜後方</button><button data-view="side" aria-pressed="false">側面</button><button data-view="front" aria-pressed="false">正面</button></div>
         <label class="file-btn small">換一段影片<input type="file" id="cmpFile2" accept="video/*"></label>
       </div>
       <input class="scrub" id="cmpScrub" type="range" min="0" max="1000" value="0" aria-label="影片時間">
@@ -275,7 +289,7 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
     </div>
     <a class="cta-btn" href="https://ninjapb.vercel.app/" target="_blank" rel="noopener">到 NinjaPB 看課程</a>
   </section>
-  <p class="foot">© NinjaPB ・ 動畫為教學示意：角度與速度比例經過簡化，用來看「順序」與「相對大小」，不是實測數據。右手持拍、正手為例。</p>
+  <p class="foot">© NinjaPB ・ 動畫為教學示意：角度與速度比例經過簡化，用來看「順序」與「相對大小」，不是實測數據。預設右手持拍、正手為例，左手的學生可以切換「左手持拍」。</p>
 </div>
 
 <script>
@@ -388,12 +402,13 @@ const knotPt=p=>headPt(p,180,22,1.02);
 // ---------- camera ----------
 const VIEWS={
   behind:{yaw:-0.36,pitch:0.40,D:6,scale:270,cx:300,cy:262,c:[0.12,0.2,0.66]},
+  side:{yaw:-Math.PI/2,pitch:0.12,D:6,scale:290,cx:300,cy:255,c:[0.12,0.3,0.66]},
   front:{yaw:Math.PI+0.55,pitch:0.26,D:6,scale:340,cx:320,cy:250,c:[0.12,0.1,0.62]},
   top:{yaw:0,pitch:Math.PI/2-0.0001,D:400,scale:330,cx:310,cy:250,c:[0.12,0.12,0]}
 };
 let cam={...VIEWS.behind,c:[...VIEWS.behind.c]}, camTarget='behind';
 function proj(p){
-  const q=[p[0]-cam.c[0],p[1]-cam.c[1],p[2]-cam.c[2]];
+  const q=[(lefty?-1:1)*(p[0]-cam.c[0]),p[1]-cam.c[1],p[2]-cam.c[2]];
   const cy=Math.cos(cam.yaw), sy=Math.sin(cam.yaw);
   const x1=q[0]*cy-q[1]*sy, y1=q[0]*sy+q[1]*cy;
   const cb=Math.cos(cam.pitch), sb=Math.sin(cam.pitch);
@@ -451,7 +466,7 @@ const DEFS=`<defs>
 <filter id="ghostTint" x="-20%" y="-20%" width="140%" height="140%"><feFlood flood-color="#c3f27a"/><feComposite in2="SourceAlpha" operator="in"/></filter>
 </defs>`;
 
-let showPath=true, showGhost=true; const pathCache={};
+let showPath=true, showGhost=true, lefty=false; const pathCache={};
 const stage=document.getElementById('stage');
 function figureParts(M,t,p){
   const parts=[];
@@ -591,6 +606,7 @@ function drawStage(M,t){
   }
   if(cam.pitch>1.2){s+=`<text x="320" y="508" text-anchor="middle" fill="var(--panel-muted)" font-size="13" font-family="var(--f-body)">從頭頂往下看・上方是球網・虛線＝髖線與肩線</text>`;}
   else if(Math.cos(cam.yaw)<-0.5){s+=`<text x="320" y="508" text-anchor="middle" fill="var(--panel-muted)" font-size="13" font-family="var(--f-body)">從球網這一側看過來</text>`;}
+  else if(Math.sin(cam.yaw)<-0.9){s+=`<text x="320" y="508" text-anchor="middle" fill="var(--panel-muted)" font-size="13" font-family="var(--f-body)">從持拍手這一側看・右邊是球網</text>`;}
   stage.innerHTML=s;
   const sep=Math.round(p.pc-p.ph);
   document.getElementById('sep').textContent=Math.max(0,sep)+'°';
@@ -724,9 +740,16 @@ function updateRelay(M,t){
 const capEl=document.getElementById('caption'); let lastCap='';
 function updateCaption(M,t){let c=M.caps[0][1];for(const [t0,txt] of M.caps){if(t>=t0)c=txt;} if(c!==lastCap){capEl.textContent=c;lastCap=c;}}
 const card=document.getElementById('modecard');
-function renderCard(M){card.innerHTML=`<h2>${M.title}</h2><p>${M.body}</p><p class="watch">${M.watch}</p>`+
-  (M.fix?`<a class="fix-btn" data-fix="${M.fix}" href="https://ninjapb.vercel.app/?fix=${encodeURIComponent(M.fix)}#book" target="_blank" rel="noopener">我也常這樣打，預約來改 →</a>`:'');
-  const fb=card.querySelector('.fix-btn'); if(fb) fb.addEventListener('click',()=>track('fix_cta',{fix:fb.dataset.fix}));}
+const PUBLIC_URL='https://ninjapb-kinematic-sequence.vercel.app/';
+function renderCard(M){const key=Object.keys(MODES).find(k=>MODES[k]===M), url=PUBLIC_URL+'#'+key;
+  card.innerHTML=`<h2>${M.title}</h2><p>${M.body}</p><p class="watch">${M.watch}</p><div class="card-actions">`+
+  (M.fix?`<a class="fix-btn" data-fix="${M.fix}" href="https://ninjapb.vercel.app/?fix=${encodeURIComponent(M.fix)}#book" target="_blank" rel="noopener">我也常這樣打，預約來改 →</a>`:'')+
+  `<button class="copy-btn" type="button">複製這個打法的連結</button><span class="copy-url" hidden>${url}</span></div>`;
+  const fb=card.querySelector('.fix-btn'); if(fb) fb.addEventListener('click',()=>track('fix_cta',{fix:fb.dataset.fix}));
+  const cb=card.querySelector('.copy-btn'), cu=card.querySelector('.copy-url');
+  cb.addEventListener('click',()=>{ const done=()=>{cb.textContent='已複製連結';track('copy_link',{mode:key});};
+    const manual=()=>{cb.textContent='請手動複製這個連結：';cu.hidden=false;const r=document.createRange();r.selectNodeContents(cu);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);};
+    try{ navigator.clipboard.writeText(url).then(done,manual); }catch(e){ manual(); } });}
 
 // ---------- playback ----------
 let mode='topspin', M=MODES[mode], t=0, playing=true, rate=0.7, hold=0, last=null;
@@ -803,21 +826,30 @@ playBtn.addEventListener('click',()=>{if(!playing&&t>=T1-0.001){t=T0;hold=0;}set
 scrub.addEventListener('input',()=>{t=T0+(T1-T0)*scrub.value/1000;hold=0;setPlaying(false);});
 document.querySelectorAll('#speedseg button').forEach(b=>b.addEventListener('click',()=>{
   rate=+b.dataset.sp; document.querySelectorAll('#speedseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));}));
-document.querySelectorAll('.viewseg button').forEach(b=>b.addEventListener('click',()=>{
-  camTarget=b.dataset.view; document.querySelectorAll('.viewseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));}));
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
-  mode=b.dataset.mode; M=MODES[mode]; t=T0; hold=0; lastCap='';
-  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  drawChart(M); renderCard(M); sideEl.hidden=!(mode==='topspin'||mode==='open'); ghostBtn.hidden=!M.ghost;
-  if(!reduce&&!cmp.sync) setPlaying(true); cmpStatus(); track('mode_select',{mode});
-}));
+// camera: every [data-view] button (stage and video comparison) drives the same camera
+const sideHint=document.getElementById('sidehint');
+function updateSideHint(){ sideHint.hidden=!((mode==='topspin'||mode==='open')&&camTarget!=='side'); }
+function setView(v){ camTarget=v; document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view===v))); updateSideHint(); }
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.view);track('view_select',{view:b.dataset.view});}));
+sideHint.addEventListener('click',()=>{setView('side');track('view_select',{view:'side',from:'hint'});});
+// strokes: a tab, or the #name in the address, picks the stroke
+function selectMode(m,fromHash){ if(!MODES[m]) return;
+  mode=m; M=MODES[mode]; t=T0; hold=0; lastCap='';
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m)));
+  drawChart(M); renderCard(M); sideEl.hidden=!(mode==='topspin'||mode==='open'); ghostBtn.hidden=!M.ghost; updateSideHint();
+  if(!reduce&&!cmp.sync) setPlaying(true); cmpStatus();
+  if(!fromHash){ try{history.replaceState(null,'','#'+m);}catch(e){} track('mode_select',{mode:m}); } }
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode,false)));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(MODES[h]&&h!==mode) selectMode(h,true);});
+document.getElementById('leftybtn').addEventListener('click',e=>{lefty=!lefty;e.currentTarget.setAttribute('aria-pressed',String(lefty));track('lefty',{on:lefty});});
 ghostBtn.addEventListener('click',()=>{showGhost=!showGhost;ghostBtn.setAttribute('aria-pressed',String(showGhost));});
 document.querySelectorAll('.cta-btn,.toplink,.wordmark').forEach(a=>a.addEventListener('click',()=>track('course_cta',{from:a.className})));
 document.getElementById('pathbtn').addEventListener('click',e=>{showPath=!showPath;e.currentTarget.setAttribute('aria-pressed',String(showPath));});
 stations.forEach((el,i)=>el.addEventListener('click',()=>{const pk=peakOf(M,SEGS[i].k); if(pk.v<0.03) return; t=pk.t; hold=0; setPlaying(false);}));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();playBtn.click();}});
 
-drawChart(M); renderCard(M); buildSide();
+drawChart(M); renderCard(M); buildSide(); updateSideHint();
+{const h0=location.hash.slice(1); if(MODES[h0]&&h0!==mode) selectMode(h0,true);}
 t=T0;
 if(reduce){t=0.5;setPlaying(false);}
 render();
