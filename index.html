@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="NinjaPB 匹克球發力時序互動動畫：腳踩、髖帶、胸跟、手被甩出去。比較正確抽球、門板式同轉、手先動與廚房線加速。">
+<meta name="description" content="NinjaPB 匹克球發力時序互動動畫：腳踩、髖帶、胸跟、手被甩出去。比較上旋抽球、門板式同轉、手先動與廚房線加速。">
 <meta property="og:title" content="NinjaPB 發力時序">
 <meta property="og:description" content="先轉身，後揮拍；力有序，球自快。互動動畫看懂匹克球的發力順序。">
 <meta property="og:type" content="website">
@@ -65,8 +65,8 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
 .cta-btn:hover{filter:brightness(1.06)}
 .cta-btn:focus-visible,.wordmark:focus-visible,.toplink:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 /* mode tabs */
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-@media (max-width:900px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs .tab:last-child{grid-column:1/-1}}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:720px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* topspin side view */
 .sideview{background:var(--court);color:var(--panel-fg);border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
 .sideview h2{margin:0;font-size:20px;font-weight:900;text-wrap:balance}
@@ -149,8 +149,7 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
   </header>
 
   <nav class="tabs" aria-label="選擇打法">
-    <button class="tab" data-mode="drive" aria-pressed="true"><small>正確・完整時序</small><b>底線抽球／強力發球</b></button>
-    <button class="tab" data-mode="topspin" aria-pressed="false"><small>正確・低到高</small><b>上旋抽球 Topspin</b></button>
+    <button class="tab" data-mode="topspin" aria-pressed="true"><small>正確・完整時序</small><b>上旋抽球 Topspin</b></button>
     <button class="tab bad" data-mode="door" aria-pressed="false"><small>常見錯誤 1</small><b>門板式同轉</b></button>
     <button class="tab bad" data-mode="armfirst" aria-pressed="false"><small>常見錯誤 2</small><b>手先動</b></button>
     <button class="tab" data-mode="speed" aria-pressed="false"><small>正確・濃縮時序</small><b>廚房線加速 Speed-up</b></button>
@@ -197,7 +196,7 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
     </div>
   </section>
 
-  <section class="sideview" id="sideview" aria-label="上旋抽球側面圖" hidden>
+  <section class="sideview" id="sideview" aria-label="上旋抽球側面圖">
     <h2>側面看上旋抽球：由低到高，球會下墜</h2>
     <p>左邊是揮拍：拍頭先沉到球下方，拍面微微封閉，沿斜的長「C」字由低往高刷。右邊是球路：同樣的出手速度和角度，平擊會飛出底線，上旋被向下的力量拉回界內，落地後再往前竄。</p>
     <div class="sv-svg"><svg id="side" viewBox="0 0 1000 300" role="img" aria-label="側面圖：左為由低到高的揮拍弧線與封閉拍面，右為平擊出界、上旋下墜落在界內並向前竄躍的球路比較"></svg></div>
@@ -232,13 +231,6 @@ h1{margin:0;font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.15;te
 const D2R=Math.PI/180;
 const REF=295/(4*0.03); // correct-drive paddle peak = 100%
 const MODES={
-  drive:{loc:'baseline',dur:1,
-    ground:{m:.30,w:.05,a:1}, hip:{a0:50,a1:-20,m:.40,w:.035}, chest:{a0:85,a1:-30,m:.48,w:.033},
-    arm:{a0:95,a1:-150,m:.555,w:.04}, pad:{a0:120,a1:-175,m:.58,w:.03}, elev:[-.75,-.3,-.05],
-    title:'正確時序：底線抽球／強力發球',
-    body:'時間充裕，走完完整的「蹬地 → 轉髖 → 轉胸 → 甩拍」。每一段轉到定位就煞車，把動量交給下一段，最後輪到手臂和球拍「被動」加速。',
-    watch:'<b>看俯視圖：</b>綠色髖線先轉，紫色肩線晚一拍才跟上。<b>看曲線：</b>四座高峰依序出現，一座比一座高。',
-    caps:[[0,'準備：髖和肩膀一起轉到後面，像把橡皮筋上緊。'],[.22,'① 腳踩：雙腳蹬地，地面把力量推回來。'],[.33,'② 髖帶：骨盆先往前轉，肩膀還留在後面，拉出髖肩分離。'],[.44,'③ 胸跟：髖部煞車，胸椎像被拉開的橡皮筋一樣回彈。'],[.525,'④ 手被甩出去：胸椎煞車，能量像甩鞭子傳到球拍。'],[.585,'擊球！前面的部位都已經煞車，球拍在這一刻最快。'],[.72,'看右邊曲線：四座高峰依序出現，一座比一座高。']]},
   door:{loc:'baseline',dur:1,
     ground:{m:.40,w:.05,a:.8}, hip:{a0:50,a1:-25,m:.45,w:.04}, chest:{a0:50,a1:-25,m:.45,w:.04},
     arm:{a0:95,a1:-120,m:.53,w:.045}, pad:{a0:120,a1:-140,m:.55,w:.04}, elev:[-.75,-.3,-.05],
@@ -258,7 +250,7 @@ const MODES={
     arm:{a0:95,a1:-150,m:.555,w:.04}, pad:{a0:120,a1:-175,m:.58,w:.03}, elev:[-.75,-.3,-.05],
     lift:{m:.575,w:.05,e0:[-1.0,-.75,-.8],e1:[-.1,.5,.85]},
     title:'上旋抽球 Topspin Drive：由低到高',
-    body:'引拍時拍頭沉到球下方數英吋，沿著斜的長「C」字弧線由低往高刷擊。拍面微封閉 5°–15°（要更強的上旋可封閉 15°–25°，搭配更陡的向上刷擊）。球向前高速自轉，馬格努斯效應產生向下的負升力（升力係數約 −0.24），讓球快速下墜。所以過網的容錯空間大，可以放心全力加速而不容易出界；落地後球還會向前、向上竄躍。發力順序和底線抽球一樣：腳踩、髖帶、胸跟、手被甩出去。',
+    body:'引拍時拍頭沉到球下方數英吋，沿著斜的長「C」字弧線由低往高刷擊。拍面微封閉 5°–15°（要更強的上旋可封閉 15°–25°，搭配更陡的向上刷擊）。球向前高速自轉，馬格努斯效應產生向下的負升力（升力係數約 −0.24），讓球快速下墜。所以過網的容錯空間大，可以放心全力加速而不容易出界；落地後球還會向前、向上竄躍。發力順序一樣是：腳踩、髖帶、胸跟、手被甩出去。',
     watch:'<b>看揮拍軌跡：</b>萊姆綠線的低點比擊球點低，收拍比擊球點高，整條是斜的長「C」字。<b>看下方側面圖：</b>同樣角度和速度，平擊出界，上旋下墜落在界內。',
     caps:[[0,'準備：上旋抽球一樣從下盤開始，拍頭先往下沉。'],[.22,'① 腳踩：蹬地，同時拍頭沉到比球低幾英吋的位置。'],[.33,'② 髖帶：髖先轉，球拍還留在低處。'],[.44,'③ 胸跟：胸椎回彈，帶著球拍由低往高、斜斜往前刷。'],[.525,'④ 手被甩出去：拍面微微封閉 5°–15°，由下往上刷過球的背面。'],[.585,'擊球！球向前快速自轉（上旋），揮拍繼續往上收到肩膀以上。'],[.68,'看萊姆綠的揮拍軌跡：一條斜的長「C」字，從球下方刷到肩膀上方。']]},
   speed:{loc:'kitchen',dur:.6,
@@ -603,7 +595,7 @@ function drawChart(M){
     s+=`<text x="${CX0-6}" y="${cys(v)+4}" text-anchor="end" font-size="11" fill="var(--panel-muted)" font-family="var(--f-num)">${Math.round(v*100)}%</text>`;});
   s+=`<line x1="${CX0}" x2="${CX1}" y1="${CY0}" y2="${CY0}" stroke="rgba(255,255,255,.3)"/>`;
   s+=`<text x="${CX1}" y="${CY0+20}" text-anchor="end" font-size="12" fill="var(--panel-muted)" font-family="var(--f-body)">時間 →</text>`;
-  s+=`<text x="${CX0}" y="${CY0+20}" font-size="12" fill="var(--panel-muted)" font-family="var(--f-body)">轉速（以正確抽球的球拍最高速＝100%）</text>`;
+  s+=`<text x="${CX0}" y="${CY0+20}" font-size="12" fill="var(--panel-muted)" font-family="var(--f-body)">轉速（以上旋抽球的球拍最高速＝100%）</text>`;
   const tc=M.pad.m;
   s+=`<line x1="${cxs(tc)}" x2="${cxs(tc)}" y1="${CY1-6}" y2="${CY0}" stroke="var(--ball)" stroke-dasharray="4 4" opacity=".8"/>`;
   s+=`<text x="${cxs(tc)+5}" y="${CY0-6}" font-size="12" fill="var(--ball)" font-family="var(--f-body)" font-weight="700">擊球</text>`;
@@ -650,7 +642,7 @@ const card=document.getElementById('modecard');
 function renderCard(M){card.innerHTML=`<h2>${M.title}</h2><p>${M.body}</p><p class="watch">${M.watch}</p>`;}
 
 // ---------- playback ----------
-let mode='drive', M=MODES[mode], t=0, playing=true, rate=0.7, hold=0, last=null;
+let mode='topspin', M=MODES[mode], t=0, playing=true, rate=0.7, hold=0, last=null;
 const sideEl=document.getElementById('sideview');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scrub=document.getElementById('scrub'), playBtn=document.getElementById('play');
