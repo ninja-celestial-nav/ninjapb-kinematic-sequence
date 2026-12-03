@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070d18">
-<title>匹克球團體精緻教練課｜NinjaPB 報名預約</title>
-<meta name="description" content="2–4 人精緻小班，每人每堂 NT$500 起。RPO 國際認證教練 Coach Ninja，雙北場館開課。選好人數，一鍵 IG 私訊預約。">
+<title>匹克球精緻教練課｜NinjaPB 報名預約</title>
+<meta name="description" content="一對一每小時 NT$1,400；2–4 人小班每人每堂 NT$500 起，場地費另計。RPO 國際認證教練 Coach Ninja，雙北場館開課。">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -18,12 +18,12 @@
 <meta property="og:image" content="https://ninjapb.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="匹克球團體精緻教練課：2 人班每人 NT$800、3 人班 NT$600、4 人班 NT$500">
+<meta property="og:image:alt" content="匹克球精緻教練課：2 人班每人 NT$800、3 人班 NT$600、4 人班 NT$500">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ninjapb.vercel.app/og.png">
-<meta property="og:title" content="匹克球團體精緻教練課｜NinjaPB">
-<meta property="og:description" content="2–4 人精緻小班，每人每堂 NT$500 起。RPO 國際認證教練 Coach Ninja，雙北場館開課。IG 私訊 @ninjapbtw 預約。">
+<meta property="og:title" content="匹克球精緻教練課｜NinjaPB">
+<meta property="og:description" content="一對一每小時 NT$1,400；2–4 人小班每人每堂 NT$500 起，場地費另計。IG 私訊 @ninjapbtw 預約。">
 <style>
   /* Barlow Condensed (SIL Open Font License), Latin only: figures and labels.
      Chinese stays in the system's own font. */
@@ -238,7 +238,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    width: calc((100% - (var(--n, 3) - 1) * 8px) / var(--n, 3));
+    width: calc((100% - (var(--n, 3) - 1) * 6px) / var(--n, 3));
     border-radius: 16px;
     background: var(--accent);
     box-shadow: 0 8px 24px -8px rgba(163, 230, 53, 0.55);
@@ -270,7 +270,13 @@
     color: var(--accent-text);
     transition: color 0.2s ease;
   }
+  .tile__per { white-space: nowrap; }
+  .tiles[style*="--n: 4"] { gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tiles[style*="--n: 4"] .tile { padding-left: 2px; padding-right: 2px; min-width: 0; }
+  .tiles[style*="--n: 4"] .tile__per { font-size: 22px; }
+  .tiles[style*="--n: 4"] .tile__per small { font-size: 12px; }
   .tile__per small { font-size: 15px; font-weight: 600; margin-right: 1px; }
+  @media (max-width: 360px) { .tiles[style*="--n: 4"] .tile__per { font-size: 18px; } .tiles[style*="--n: 4"] .tile__per small { font-size: 10px; margin-right: 0; } .tiles[style*="--n: 4"] .tile__size, .tiles[style*="--n: 4"] .tile__unit { font-size: 12px; } }
   .tile__unit { font-size: 12px; line-height: 1.4; color: var(--faint); transition: color 0.2s ease; }
   .tile[aria-checked="true"] .tile__size,
   .tile[aria-checked="true"] .tile__per { color: var(--ink); }
@@ -558,10 +564,10 @@
       <rect x="150" y="1" width="140" height="198" fill="#a3e635" fill-opacity="0.05" stroke="none"/>
     </svg></div>
     <p class="eyebrow">NINJAPB PERFORMANCE ACADEMY</p>
-    <h1>匹克球團體精緻教練課</h1>
-    <p class="lede">RPO 國際認證教練帶你拆解動作、練到能上場比賽。小班制，人越多每人越划算。</p>
+    <h1>匹克球精緻教練課</h1>
+    <p class="lede">RPO 國際認證教練帶你拆解動作、練到能上場比賽。一對一或 2–4 人小班，小班人越多每人越划算。</p>
     <ul class="stats">
-      <li><span class="stat__num">2–4</span><span class="stat__label">人小班</span></li>
+      <li><span class="stat__num">1–4</span><span class="stat__label">人開課</span></li>
       <li><span class="stat__num">60</span><span class="stat__label">分鐘／堂</span></li>
       <li><span class="stat__num stat__num--accent"><small>NT$</small>500</span><span class="stat__label">每人每堂起</span></li>
     </ul>
@@ -575,7 +581,7 @@
     </div>
     <div class="detail" aria-live="polite">
       <div class="detail__head">
-        <span class="detail__label">平均每人・每堂</span>
+        <span class="detail__label" id="per-label">平均每人・每堂</span>
         <span class="save" id="save">比 2 人班每人省 NT$300</span>
       </div>
       <div class="amount">
@@ -711,6 +717,7 @@
 <script>
 (() => {
   const PLANS = [
+    { n: 1, total: 1400 },
     { n: 2, total: 1600 },
     { n: 3, total: 1800 },
     { n: 4, total: 2000 },
@@ -718,6 +725,7 @@
   const IG = 'ninjapbtw'
   const per = (p) => p.total / p.n
   const money = (v) => 'NT$' + v.toLocaleString('en-US')
+  const planName = (p) => (p.n === 1 ? '一對一' : `${p.n} 人班`)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Phones open the chat through ig.me; Instagram on the web doesn't take
   // ig.me links, so a desktop goes to the profile and its Message button
@@ -737,7 +745,7 @@
     b.type = 'button'
     b.className = 'tile'
     b.setAttribute('role', 'radio')
-    b.innerHTML = `<span class="tile__size">${p.n} 人班</span><span class="tile__per"><small>NT$</small>${per(p)}</span><span class="tile__unit">每人每堂</span>`
+    b.innerHTML = `<span class="tile__size">${planName(p)}</span><span class="tile__per"><small>NT$</small>${per(p).toLocaleString('en-US')}</span><span class="tile__unit">${p.n === 1 ? '每小時' : '每人每堂'}</span>`
     b.addEventListener('click', () => choose(i))
     tilesEl.appendChild(b)
     return b
@@ -770,25 +778,26 @@
 
   const message = () => {
     const extra = [state.level, state.time].filter(Boolean).join('、')
-    return `Coach 你好！我想預約 ${PLANS[state.i].n} 人團體課${extra ? `（${extra}）` : ''}${FIX ? `，想改善「${FIX}」的問題` : ''}，想詢問可以上課的時間與地點，謝謝！`
+    return `Coach 你好！我想預約${PLANS[state.i].n === 1 ? '一對一教練課' : ` ${PLANS[state.i].n} 人團體課`}${extra ? `（${extra}）` : ''}${FIX ? `，想改善「${FIX}」的問題` : ''}，想詢問可以上課的時間與地點，謝謝！`
   }
 
   const render = (from) => {
     const p = PLANS[state.i]
     const v = per(p)
-    $('thumb').style.transform = `translateX(calc(${state.i} * (100% + 8px)))`
+    $('thumb').style.transform = `translateX(calc(${state.i} * (100% + 6px)))`
     tiles.forEach((b, i) => {
       b.setAttribute('aria-checked', String(i === state.i))
       b.tabIndex = i === state.i ? 0 : -1
     })
     const down = from !== undefined && from < state.i
-    roll($('per'), String(v), down)
+    roll($('per'), v.toLocaleString('en-US'), down)
     setTimeout(() => roll($('total'), money(p.total), !down), from === undefined ? 0 : 140)
-    const save = per(PLANS[0]) - v
+    const save = per(PLANS.find((q) => q.n === 2)) - v
     if (save > 0) $('save').textContent = `比 2 人班每人省 ${money(save)}`
     $('save').toggleAttribute('data-hide', save <= 0)
+    $('per-label').textContent = p.n === 1 ? '一對一・每小時' : '平均每人・每堂'
     $('message').textContent = message()
-    $('dock-plan').innerHTML = `${p.n} 人班・每人 <em>${money(v)}</em>`
+    $('dock-plan').innerHTML = `${planName(p)}・${p.n === 1 ? '' : '每人 '}<em>${money(v)}</em>`
     $('dock-total').textContent = `整堂 ${money(p.total)}・60 分鐘`
   }
 
